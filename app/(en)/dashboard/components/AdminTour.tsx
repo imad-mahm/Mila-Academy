@@ -45,7 +45,7 @@ const STEPS: Step[] = [
     href: '/dashboard/students',
     title: 'A student’s profile',
     text: 'Click any student to open their profile. It has their details, ratings, payments, a notes box and a Documents tab for photos, ID cards, passports and civil records. Files there are private.',
-    todo: 'Open the student you just added and look through the tabs. Use “Archive” on the list to hide a student who left, keeping their record. “Delete” removes them for good.',
+    todo: 'Open the student you just added and look through the tabs. Use “Edit” to change their details. Use “Archive” on the list to hide a student who left, keeping their record. “Delete” removes them for good.',
   },
   {
     href: '/dashboard/attendance',

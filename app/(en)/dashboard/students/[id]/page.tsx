@@ -16,6 +16,7 @@ import { fetchStudent, fetchTeams, updateStudent, type TeamRow } from '../api'
 import { toast } from '../../components/toast'
 import DocumentsPanel from '../../components/DocumentsPanel'
 import PaymentLedger from '../../components/PaymentLedger'
+import EditStudentModal from './EditStudentModal'
 import { useModal, modalOverlayProps } from '../../hooks/useModal'
 
 // ── Shared mini-components ─────────────────────────────────────────────────────
@@ -748,6 +749,7 @@ export default function StudentDetailPage() {
   const [student, setStudent] = useState<StudentRow | null>(null)
   const [teams,   setTeams]   = useState<TeamRow[]>([])
   const [tab, setTab] = useState<Tab>('overview')
+  const [editing, setEditing] = useState(false)
 
   // `loading` is derived from which id we have finished fetching, rather than a
   // separate flag flipped at the top of the effect (a setState-in-effect).
@@ -893,6 +895,12 @@ export default function StudentDetailPage() {
 
           {role === 'admin' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, flexShrink: 0 }}>
+              <button onClick={() => setEditing(true)} style={{
+                padding: '8px 14px', borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: 'pointer',
+                backgroundColor: 'rgba(245,197,24,0.1)', color: '#f5c518', border: '1px solid rgba(245,197,24,0.3)',
+              }}>
+                Edit
+              </button>
               <button onClick={archiveStudent} style={{
                 padding: '8px 14px', borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: 'pointer',
                 backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)', border: '1px solid var(--border)',
@@ -909,6 +917,10 @@ export default function StudentDetailPage() {
           )}
         </div>
       </Card>
+
+      {editing && role === 'admin' && (
+        <EditStudentModal student={student} teams={teams} onClose={() => setEditing(false)} onSaved={setStudent} />
+      )}
 
       {/* Tabs */}
       <div className="scroll-row" style={{ display: 'flex', gap: 4, marginBottom: 20, paddingBottom: 2 }}>

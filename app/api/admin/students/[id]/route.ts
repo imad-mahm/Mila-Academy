@@ -52,6 +52,9 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   const values = pick(body, isAdmin ? STUDENT_FIELDS : PAYMENT_FIELDS)
   if (Object.keys(values).length === 0) return badRequest(isAdmin ? 'No updatable fields provided' : 'You can only change payment details')
 
+  if (Object.hasOwn(values, 'name') && (typeof values.name !== 'string' || !values.name.trim())) return badRequest('name is required')
+  if (Object.hasOwn(values, 'academy') && values.academy !== 'MFA' && values.academy !== 'MBA') return badRequest('academy must be MFA or MBA')
+
   const problem = paymentProblem(values)
   if (problem) return badRequest(problem)
 
@@ -66,6 +69,13 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     .from('students').update(values).eq('id', id).select().maybeSingle()
   if (error) return dbError('students.update', error)
   if (!data) return notFound('Student not found')
+
+  // The linked parent/student login follows the student to their new academy.
+  if (Object.hasOwn(values, 'academy')) {
+    const { error: loginError } = await getSupabaseAdmin()
+      .from('app_users').update({ academies: [data.academy] }).eq('student_id', id).in('role', ['parent', 'student'])
+    if (loginError) console.error('[api:students.update-login]', loginError.message)
+  }
   return NextResponse.json({ data })
 }
 
