@@ -23,8 +23,12 @@ project. What follows is the short version.
    | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Publishable key (`sb_publishable_…`) |
    | `SUPABASE_SECRET_KEY` | Secret key (`sb_secret_…`) — **server-only, never commit** |
 
-   For a deployed instance also set `NEXT_PUBLIC_SITE_URL` to the public origin,
-   or share/preview image URLs resolve against `localhost`.
+   For the production Netlify deployment, set
+   `NEXT_PUBLIC_SITE_URL=https://mila-academy-old.netlify.app` in the site's
+   environment variables (available to builds and functions). This public origin
+   is used for link-preview images, canonical URLs and password-reset links.
+   Keep `http://localhost:3000` in `.env.local` for local development. Rebuild
+   and deploy after changing the production origin.
 
 2. Create the database — **only for a fresh Supabase project**; the shared one
    is already migrated. Paste **`supabase/apply_all.sql`** into the SQL Editor
